@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Upwork Bid Logger",
+  "version": "1.0.0",
+  "description": "One-click logging of Upwork bids into Airtable.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Log this bid"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": ["https://www.upwork.com/*", "https://api.airtable.com/*"],
+  "icons": { "128": "icon.png" }
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong>Log Upwork bid</strong>
+    <a href="#" id="open-options">Settings</a>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <form id="form" hidden>
+    <label>Job title
+      <input id="title" required>
+    </label>
+    <label>Job link
+      <input id="jobUrl" type="url" required>
+    </label>
+    <label>Proposal link
+      <select id="proposal"></select>
+      <input id="proposalUrl" type="url" placeholder="https://www.upwork.com/nx/proposals/…">
+    </label>
+    <div class="row">
+      <label>Profile
+        <select id="profile"><option value="">— pick —</option></select>
+        <small id="profileHint"></small>
+      </label>
+      <label class="narrow">Connects
+        <input id="connects" type="number" min="0">
+      </label>
+    </div>
+    <div class="row">
+      <label>Category
+        <input id="category" list="categories">
+        <datalist id="categories">
+          <option>Full Stack Development</option>
+          <option>Front-End Development</option>
+          <option>Back-End Development</option>
+          <option>Ecommerce Website Development</option>
+          <option>Mobile App Development</option>
+          <option>AI Integration</option>
+          <option>Machine Learning</option>
+          <option>UX/UI Design</option>
+          <option>Web Design</option>
+          <option>Manual Testing</option>
+        </datalist>
+      </label>
+      <label class="narrow">Date sent
+        <input id="dateSent" type="date" required>
+      </label>
+    </div>
+    <label>Skills <small>(comma-separated)</small>
+      <textarea id="skills" rows="2"></textarea>
+    </label>
+
+    <div class="row">
+      <label>Jobs posted
+        <input id="jobsPosted" type="number" min="0" step="1" placeholder="n/a">
+      </label>
+      <label>Hires
+        <input id="hires" type="number" min="0" step="1" placeholder="n/a">
+      </label>
+      <label>Hire rate <small>(%)</small>
+        <input id="hireRate" type="number" min="0" max="100" step="1" placeholder="n/a">
+      </label>
+    </div>
+    <div class="row">
+      <label>Member since
+        <input id="memberSince" type="date">
+      </label>
+    </div>
+    <div class="row ticks">
+      <label class="tick"><input id="paymentVerified" type="checkbox"> Payment verified</label>
+      <label class="tick"><input id="phoneVerified" type="checkbox"> Phone verified</label>
+    </div>
+    <label>Job description
+      <textarea id="description" rows="4"></textarea>
+    </label>
+
+    <label>Comments
+      <textarea id="comments" rows="2"></textarea>
+    </label>
+    <button type="submit" id="submit">Send to Airtable</button>
+  </form>
+
+  <script src="airtable.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

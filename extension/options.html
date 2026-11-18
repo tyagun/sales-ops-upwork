@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Upwork Bid Logger — Settings</title>
+  <style>
+    body { max-width: 480px; margin: 40px auto; padding: 0 16px; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1a1a1a; background: #fff; }
+    label { display: block; margin-bottom: 14px; font-weight: 600; }
+    input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+    small { display: block; font-weight: 400; color: #777; margin-top: 3px; }
+    button { padding: 8px 16px; border: 0; border-radius: 6px; background: #14a800; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #msg { margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Upwork Bid Logger</h2>
+  <label>Your name
+    <input id="reporterName" placeholder="e.g. John">
+    <small>Saved to "Reported by" on every bid you log.</small>
+  </label>
+  <label>Airtable personal access token
+    <input id="token" type="password" placeholder="pat…">
+    <small>Needs data.records:read + data.records:write on the "Upwork Profile Ops" base.</small>
+  </label>
+  <button id="save">Save</button><span id="msg"></span>
+  <p><a href="#" id="clearAliases">Reset remembered profile matches</a></p>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+body {
+  width: 380px;
+  margin: 0;
+  padding: 12px;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+header a { color: #14a800; font-size: 12px; }
+label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 12px; color: #444; flex: 1; min-width: 0; }
+label small { font-weight: 400; color: #888; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: #fff;
+}
+select + input { margin-top: 4px; }
+textarea { resize: vertical; }
+.row { display: flex; gap: 8px; }
+.narrow { flex: 0 0 120px; }
+#profileHint { display: block; margin-top: 2px; }
+label.tick {
+  display: flex; align-items: center; gap: 5px; flex: 1;
+  margin: 0; padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px;
+  font-weight: 400; font-size: 12px; color: #1a1a1a; cursor: pointer;
+}
+label.tick input { width: auto; margin: 0; }
+.ticks { gap: 6px; margin-bottom: 8px; }
+button {
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 6px;
+  background: #14a800;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: default; }
+.status { padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; background: #f2f2f2; }
+.status.error { background: #fdecea; color: #a4251b; }
+.status.ok { background: #e8f7e4; color: #1d6b12; }
+.status.warn { background: #fff6e0; color: #7a5600; }
+.status a { color: inherit; font-weight: 600; }

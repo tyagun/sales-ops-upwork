@@ -1,0 +1,61 @@
+* { box-sizing: border-box; }
+body {
+  width: 420px;
+  margin: 0;
+  padding: 12px;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1a1a1a;
+  background: #fff;
+}
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+header a { color: #9a6b00; font-size: 12px; }
+label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 12px; color: #444; flex: 1; min-width: 0; }
+label[hidden] { display: none; }
+label small, legend small { font-weight: 400; color: #888; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid #f5b400; outline-offset: 0; border-color: #f5b400; }
+textarea { resize: vertical; }
+.row { display: flex; gap: 8px; }
+.narrow { flex: 0 0 110px; }
+fieldset { margin: 0 0 8px; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 4px; font-weight: 600; font-size: 12px; color: #444; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.checks label, label.tick {
+  display: flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  margin: 0; padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px;
+  font-weight: 400; font-size: 12px; color: #1a1a1a; cursor: pointer;
+}
+.checks label:has(input:checked) { background: #fff4cc; border-color: #f5b400; }
+.checks input, label.tick input { width: auto; margin: 0; }
+.ticks { gap: 6px; margin-bottom: 8px; }
+.ticks label.tick { flex: 1; }
+#profileHint { display: block; margin-top: 3px; color: #888; }
+button {
+  width: 100%;
+  padding: 9px;
+  border: 0;
+  border-radius: 6px;
+  background: #f5b400;
+  color: #1a1a1a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #e0a400; }
+button:disabled { opacity: .6; cursor: default; }
+.status { padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; background: #f2f2f2; }
+.status.error { background: #fdecea; color: #a4251b; }
+.status.ok { background: #e8f7e4; color: #1d6b12; }
+.status.warn { background: #fff6e0; color: #7a5600; }
+.status a { color: inherit; font-weight: 600; }

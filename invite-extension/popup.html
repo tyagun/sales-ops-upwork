@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <strong>Log Upwork invitation</strong>
+    <a href="#" id="open-options">Settings</a>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <form id="form" hidden>
+    <label>Job title
+      <input id="title" required>
+    </label>
+    <label>Job link
+      <input id="jobUrl" type="url" required>
+    </label>
+
+    <fieldset>
+      <legend>Profiles invited <small>(tick all that got this invite)</small></legend>
+      <div id="profiles" class="checks"></div>
+      <small id="profileHint"></small>
+    </fieldset>
+
+    <div class="row">
+      <label>Received at <small>(Kyiv time)</small>
+        <input id="receivedAt" type="datetime-local">
+      </label>
+      <label>Accepted at <small>(Kyiv time)</small>
+        <input id="acceptedAt" type="datetime-local">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Country
+        <input id="country" list="countries">
+        <datalist id="countries"></datalist>
+      </label>
+      <label>Category
+        <input id="category" list="categories">
+        <datalist id="categories"></datalist>
+      </label>
+    </div>
+
+    <div class="row">
+      <label class="narrow">Budget type
+        <select id="budgetType">
+          <option value="">—</option>
+          <option>Hourly</option>
+          <option>Fixed price</option>
+        </select>
+      </label>
+      <label id="hourlyMinWrap">Hourly min
+        <input id="hourlyMin" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+      <label id="hourlyMaxWrap">Hourly max
+        <input id="hourlyMax" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+      <label id="fixedWrap" hidden>Fixed price
+        <input id="fixedPrice" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Experience level
+        <select id="experience">
+          <option value="">—</option>
+          <option>Entry level</option>
+          <option>Intermediate</option>
+          <option>Expert</option>
+        </select>
+      </label>
+      <label>Project length
+        <select id="projectLength">
+          <option value="">—</option>
+          <option>Less than 1 month</option>
+          <option>1 to 3 months</option>
+          <option>3 to 6 months</option>
+          <option>More than 6 months</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Client rating
+        <input id="clientRating" type="number" min="0" max="5" step="0.01">
+      </label>
+      <label>Total spent <small>($)</small>
+        <input id="totalSpent" type="number" min="0" step="1">
+      </label>
+      <label>Member since
+        <input id="memberSince" type="date">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Jobs posted
+        <input id="jobsPosted" type="number" min="0" step="1" placeholder="n/a">
+      </label>
+      <label>Hires
+        <input id="hires" type="number" min="0" step="1" placeholder="n/a">
+      </label>
+      <label>Hire rate <small>(%)</small>
+        <input id="hireRate" type="number" min="0" max="100" step="1" placeholder="n/a">
+      </label>
+    </div>
+
+    <div class="row ticks">
+      <label class="tick"><input id="paymentVerified" type="checkbox"> Payment verified</label>
+      <label class="tick"><input id="phoneVerified" type="checkbox"> Phone verified</label>
+    </div>
+
+    <label>Skills <small>(comma-separated)</small>
+      <textarea id="skills" rows="2"></textarea>
+    </label>
+    <label>Job description
+      <textarea id="description" rows="4"></textarea>
+    </label>
+    <label>Comment <small>(why we passed, budget gap, scam…)</small>
+      <textarea id="comment" rows="2"></textarea>
+    </label>
+    <button type="submit" id="submit">Send to Airtable</button>
+  </form>
+
+  <script src="airtable.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
