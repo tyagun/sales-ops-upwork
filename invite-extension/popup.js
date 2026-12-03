@@ -91,7 +91,7 @@ function fillForm() {
 
   $('title').value = scraped.title;
   $('jobUrl').value = scraped.jobUrl;
-  $('country').value = scraped.country || '';
+  $('country').value = countryName(scraped.country);
   $('category').value = scraped.category || '';
   $('budgetType').value = scraped.budgetType || '';
   $('hourlyMin').value = scraped.hourlyMin ?? '';
@@ -197,7 +197,7 @@ $('form').addEventListener('submit', async (e) => {
     acceptedAt,
     // Date received normally comes from Received at; fall back to the accepted day when it is blank.
     dateReceived: kyivDay(receivedAt || acceptedAt || new Date().toISOString()),
-    country: $('country').value.trim(),
+    country: countryName($('country').value),
     category: $('category').value.trim(),
     budgetType: $('budgetType').value,
     hourlyMin: fixed ? NaN : numOrNaN('hourlyMin'),

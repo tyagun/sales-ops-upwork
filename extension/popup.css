@@ -28,6 +28,8 @@ textarea { resize: vertical; }
 .row { display: flex; gap: 8px; }
 .narrow { flex: 0 0 120px; }
 #profileHint { display: block; margin-top: 2px; }
+.hint { display: block; margin: -4px 0 8px; color: #888; font-size: 11px; }
+.hint:empty { display: none; }
 label.tick {
   display: flex; align-items: center; gap: 5px; flex: 1;
   margin: 0; padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px;

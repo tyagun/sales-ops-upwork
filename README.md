@@ -52,9 +52,10 @@ Each extension keeps its own settings, so do this in both.
 1. Send the proposal on Upwork as usual.
 2. Open the **job page** again. The "Your agency has already submitted proposals for …" notice must be visible.
 3. Click the **Bid Logger** icon. The form fills itself in.
-4. Check the fields, add a comment if you like, and click **Send to Airtable**.
+4. Type **Our rate** (hourly job) or **Our bid** (fixed-price job), and **Boost connects** if you boosted. The job page doesn't show these, so take them from your proposal. Leave them empty if you don't know them.
+5. Check the fields, add a comment if you like, and click **Send to Airtable**.
 
-If the proposal is already in Airtable, the extension tells you and links to the existing record instead of creating a duplicate.
+If the proposal is already in Airtable, the extension doesn't create a duplicate. The button changes to **Fill empty fields in Airtable**: it fills only the fields that are still empty in that record and lists what it filled. Anything already in Airtable, including values typed there by hand, stays as it is. Use this to add budget and client data to bids logged before version 1.1: open the job page, pick the proposal, click the button.
 
 ### Logging an invitation
 1. Accept the invitation on Upwork.
@@ -72,6 +73,11 @@ If the proposal is already in Airtable, the extension tells you and links to the
 | Job title, Job link | Job page |
 | Proposal link, Profile | The "already submitted proposals for **Name**" notice. The name is matched to a Profiles record (e.g. "John Smith" → "John S."). If no match is found, pick the profile once and the extension remembers it. |
 | Connects | "Send a proposal for: N Connects" (the job's cost, not including boosts) |
+| Budget type, Hourly min/max or Fixed price | Job page. A post with one hourly rate fills Hourly min only. Left empty when the client gave no rate or budget. |
+| Our rate, Our bid, Boost connects | Typed by you (not on the job page). Our rate is for hourly jobs, Our bid for fixed-price jobs. Empty Boost connects = organic bid. |
+| Experience level | Job page (Entry level / Intermediate / Expert) |
+| Country | "About the client". Always a full name ("United States"), never a code. |
+| Total spent | "About the client" ($12K = 12000). 0 for a client with no hires. |
 | Skills | The job's skill badges |
 | Category | Upwork occupation from the page (e.g. "Full Stack Development") |
 | Jobs posted, Hires, Hire rate | "About the client" sidebar. Left empty when the page doesn't show them. |
@@ -86,7 +92,7 @@ If the proposal is already in Airtable, the extension tells you and links to the
 | Job title, Job link, Category, Skills, Job description | Job page |
 | Budget type, Hourly min/max or Fixed price | Job page |
 | Experience level, Project length | Job page |
-| Country, Client rating, Total spent, Member since | "About the client" sidebar |
+| Country, Client rating, Total spent, Member since | "About the client" sidebar. Country is always a full name, Total spent is 0 for a client with no hires. |
 | Jobs posted, Hires, Hire rate, Payment/Phone verified | "About the client" sidebar |
 | Profiles | Pre-ticked when the page names one, otherwise pick by hand |
 | Received at, Accepted at | Accepted at = now; both editable |
