@@ -45,6 +45,74 @@
   const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const pad = (n) => String(n).padStart(2, '0');
   const num = (s) => (s == null ? null : Number(String(s).replace(/,/g, '')));
+  const positive = (n) => (typeof n === 'number' && n > 0 ? n : null);
+
+  // "$4.8K" -> 4800, "$1.2M" -> 1200000, "$1,500.00" -> 1500
+  function parseMoney(text) {
+    const m = clean(text).match(/\$\s*([\d,]*\.?\d+)\s*([KkMm])?/);
+    if (!m) return null;
+    const n = Number(m[1].replace(/,/g, ''));
+    const mult = { k: 1e3, m: 1e6 }[(m[2] || '').toLowerCase()] || 1;
+    return Math.round(n * mult);
+  }
+  const dollarAmounts = (text) => [...clean(text).matchAll(/\$\s*([\d,]+(?:\.\d+)?)/g)].map((m) => num(m[1]));
+
+  // The job's own feature list (budget, duration, experience). The client sidebar uses the same
+  // markup for its stats ("$70.00 /hr avg hourly rate paid"), so its items are skipped.
+  function readFeatures(doc) {
+    return [...doc.querySelectorAll('ul.features > li')]
+      .filter((li) => !li.closest('[data-test="about-client-container"]'))
+      .map((li) => ({
+        icon: li.querySelector('[data-cy]')?.getAttribute('data-cy') || '',
+        value: clean((li.querySelector('strong span') || li.querySelector('strong'))?.textContent),
+        label: clean(li.querySelector('.description')?.textContent),
+        text: clean(li.textContent),
+      }));
+  }
+
+  // Budget as the post shows it. Embedded data first (type 1 = fixed price, 2 = hourly),
+  // the visible feature list as fallback. Amounts the client left out stay null.
+  function readBudget(job, features) {
+    let budgetType = job?.type === 1 ? 'Fixed price' : job?.type === 2 ? 'Hourly' : '';
+    let hourlyMin = positive(job?.extendedBudgetInfo?.hourlyBudgetMin);
+    let hourlyMax = positive(job?.extendedBudgetInfo?.hourlyBudgetMax);
+    let fixedPrice = budgetType === 'Fixed price' && !job?.hideBudget ? positive(job?.budget?.amount) : null;
+
+    const hourlyItems = features.filter((f) => /^Hourly/i.test(f.label));
+    const fixedItem = features.find((f) => /^Fixed/i.test(f.label));
+    if (!budgetType) budgetType = fixedItem ? 'Fixed price' : hourlyItems.length ? 'Hourly' : '';
+    if (budgetType === 'Hourly' && hourlyMin == null && hourlyMax == null) {
+      const amounts = hourlyItems.flatMap((f) => dollarAmounts(f.text)).filter((n) => n > 0);
+      [hourlyMin = null, hourlyMax = null] = amounts;
+    }
+    if (budgetType === 'Fixed price' && fixedPrice == null && fixedItem) {
+      fixedPrice = positive(dollarAmounts(fixedItem.text)[0]);
+    }
+
+    // One rate on the post goes into Hourly min; Hourly max stays empty.
+    if (hourlyMin == null) [hourlyMin, hourlyMax] = [hourlyMax, null];
+    if (hourlyMax === hourlyMin) hourlyMax = null;
+    if (budgetType !== 'Hourly') hourlyMin = hourlyMax = null;
+    if (budgetType !== 'Fixed price') fixedPrice = null;
+    return { budgetType, hourlyMin, hourlyMax, fixedPrice };
+  }
+
+  const TIER = { 1: 'Entry level', 2: 'Intermediate', 3: 'Expert' };
+  function readExperience(job, features) {
+    if (TIER[job?.contractorTier]) return TIER[job.contractorTier];
+    const item = features.find((f) => f.icon === 'expertise' || /Experience level/i.test(f.label));
+    const m = item?.value.match(/^(Entry|Intermediate|Expert)/i);
+    return m ? Object.values(TIER).find((t) => t.toLowerCase().startsWith(m[1].toLowerCase())) : '';
+  }
+
+  // Total spent as Upwork shows it ("$12K" = 12000). A client with no hires has spent nothing, so 0.
+  function readTotalSpent(doc, buyer, hires) {
+    const shown = parseMoney(doc.querySelector('[data-qa="client-spend"]')?.textContent);
+    if (shown != null) return shown;
+    const embedded = buyer?.stats?.totalCharges?.amount;
+    if (typeof embedded === 'number') return Math.round(embedded);
+    return hires === 0 ? 0 : null;
+  }
 
   function parseMemberSince(text) {
     const m = clean(text).match(/Member since\s+([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/i);
@@ -135,6 +203,8 @@
       parseMemberSince(doc.querySelector('[data-qa="client-contract-date"]')?.textContent || aboutText) ||
       (buyer?.company?.contractDate ? buyer.company.contractDate.slice(0, 10) : '');
 
+    const features = readFeatures(doc);
+    const hiring = readHiringStats(doc, aboutText, buyer);
     const jobId = urlJobId || job?.ciphertext || '';
     return {
       title,
@@ -144,10 +214,15 @@
       category,
       upworkCategory,
       proposals,
+      ...readBudget(job, features),
+      experience: readExperience(job, features),
+      // Shown as a full name ("United States"); the popup maps any code to the full name.
+      country: clean(doc.querySelector('[data-qa="client-location"] strong')?.textContent) || clean(buyer?.location?.country),
+      totalSpent: readTotalSpent(doc, buyer, hiring.hires),
       memberSince,
       paymentVerified: /Payment method verified/i.test(aboutText) || buyer?.isPaymentMethodVerified === true,
       phoneVerified: /Phone number verified/i.test(aboutText),
-      ...readHiringStats(doc, aboutText, buyer),
+      ...hiring,
       description: readDescription(doc, job),
     };
   }

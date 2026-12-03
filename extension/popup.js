@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 let scraped = null;
 let profiles = [];
 let settings = {};
+let existing = null; // the Airtable record when this proposal is already logged
 
 function showStatus(html, kind = '') {
   const el = $('status');
@@ -47,17 +48,30 @@ function applyProposal() {
   checkDuplicate();
 }
 
+// An already-logged proposal isn't logged twice: sending then fills only its empty fields.
+function setExisting(record) {
+  existing = record;
+  $('submit').textContent = record ? 'Fill empty fields in Airtable' : 'Send to Airtable';
+  if (record) {
+    showStatus(`This proposal is already logged. <a href="${recordUrl(record.id)}" target="_blank">Open in Airtable</a><br>`
+      + '<small>Sending fills only the fields that are still empty there. Nothing typed in Airtable is changed.</small>', 'warn');
+  } else {
+    $('status').hidden = true;
+  }
+}
+
 async function checkDuplicate() {
   const proposalUrl = $('proposalUrl').value.trim();
-  if (!proposalUrl) return;
+  if (!proposalUrl) return setExisting(null);
   try {
-    const existing = await findExistingBid(settings.token, { proposalUrl });
-    if (existing) {
-      showStatus(`This proposal is already logged. <a href="${recordUrl(existing.id)}" target="_blank">Open in Airtable</a>`, 'warn');
-    } else {
-      $('status').hidden = true;
-    }
+    setExisting(await findExistingBid(settings.token, { proposalUrl }));
   } catch { /* non-blocking */ }
+}
+
+function syncBudgetFields() {
+  const fixed = $('budgetType').value === 'Fixed price';
+  $('hourlyMinWrap').hidden = $('hourlyMaxWrap').hidden = $('ourRateWrap').hidden = fixed;
+  $('fixedPriceWrap').hidden = $('ourBidWrap').hidden = !fixed;
 }
 
 async function scrapeTab(tabId) {
@@ -79,6 +93,20 @@ function fillForm() {
   $('connects').value = scraped.connects ?? '';
   $('category').value = scraped.category || '';
   $('skills').value = scraped.skills.join(', ');
+  $('budgetType').value = scraped.budgetType || '';
+  $('hourlyMin').value = scraped.hourlyMin ?? '';
+  $('hourlyMax').value = scraped.hourlyMax ?? '';
+  $('fixedPrice').value = scraped.fixedPrice ?? '';
+  $('ourRate').value = scraped.ourRate ?? '';
+  $('ourBid').value = scraped.ourBid ?? '';
+  $('boostConnects').value = scraped.boostConnects ?? '';
+  $('experience').value = scraped.experience || '';
+  $('country').value = countryName(scraped.country);
+  $('totalSpent').value = scraped.totalSpent ?? '';
+  $('ourTermsHint').textContent = scraped.ourRate == null && scraped.ourBid == null
+    ? 'The job page doesn\'t show your proposal\'s rate or boost. Type them, or leave empty.'
+    : '';
+  syncBudgetFields();
   $('jobsPosted').value = scraped.jobsPosted ?? '';
   $('hires').value = scraped.hires ?? '';
   $('hireRate').value = scraped.hireRate ?? '';
@@ -131,12 +159,14 @@ async function init() {
 }
 
 const numOrNaN = (id) => ($(id).value === '' ? NaN : Number($(id).value));
+const labels = (ids) => ids.map((id) => escapeHtml(fieldLabel(id))).join(', ');
 const missingColumnsNote = (skipped) => (skipped.length
-  ? `<br><small>Not saved, column missing in Airtable: ${skipped.map(escapeHtml).join(', ')}</small>`
+  ? `<br><small>Not saved, column missing in Airtable: ${labels(skipped)}</small>`
   : '');
 
 $('proposal').addEventListener('change', applyProposal);
 $('proposalUrl').addEventListener('change', checkDuplicate);
+$('budgetType').addEventListener('change', syncBudgetFields);
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -146,12 +176,13 @@ $('form').addEventListener('submit', async (e) => {
 
   const proposal = selectedProposal();
   const profileId = $('profile').value;
+  const fixed = $('budgetType').value === 'Fixed price';
   const bid = {
     title: $('title').value.trim(),
     jobUrl: $('jobUrl').value.trim(),
     proposalUrl: $('proposalUrl').value.trim(),
     profileId,
-    connects: $('connects').value === '' ? NaN : Number($('connects').value),
+    connects: numOrNaN('connects'),
     category: $('category').value.trim(),
     skills: $('skills').value.split(',').map((s) => s.trim()).filter(Boolean),
     dateSent: $('dateSent').value,
@@ -164,12 +195,29 @@ $('form').addEventListener('submit', async (e) => {
     paymentVerified: $('paymentVerified').checked,
     phoneVerified: $('phoneVerified').checked,
     description: $('description').value.trim(),
+    // Only the side that matches the budget type is sent, so a record never holds both.
+    budgetType: $('budgetType').value,
+    hourlyMin: fixed ? NaN : numOrNaN('hourlyMin'),
+    hourlyMax: fixed ? NaN : numOrNaN('hourlyMax'),
+    fixedPrice: fixed ? numOrNaN('fixedPrice') : NaN,
+    ourRate: fixed ? NaN : numOrNaN('ourRate'),
+    ourBid: fixed ? numOrNaN('ourBid') : NaN,
+    boostConnects: numOrNaN('boostConnects'),
+    totalSpent: numOrNaN('totalSpent'),
+    experience: $('experience').value,
+    country: countryName($('country').value),
   };
 
   try {
-    const existing = await findExistingBid(settings.token, { proposalUrl: bid.proposalUrl, jobUrl: bid.jobUrl });
-    if (existing && bid.proposalUrl) {
-      showStatus(`Already logged. <a href="${recordUrl(existing.id)}" target="_blank">Open in Airtable</a>`, 'warn');
+    // Checked again right before writing: someone may have logged or edited it meanwhile.
+    const record = bid.proposalUrl ? await findExistingBid(settings.token, { proposalUrl: bid.proposalUrl }) : null;
+    if (record) {
+      const { filled, skipped } = await fillEmptyBidFields(settings.token, record, bid);
+      const link = `<a href="${recordUrl(record.id)}" target="_blank">Open in Airtable</a>`;
+      showStatus(filled.length
+        ? `Filled ${filled.length} empty field${filled.length === 1 ? '' : 's'} ✓ ${link}<br><small>${labels(filled)}</small>${missingColumnsNote(skipped)}`
+        : `Nothing to fill: every field is already set in Airtable. ${link}${missingColumnsNote(skipped)}`, skipped.length ? 'warn' : 'ok');
+      $('form').hidden = true;
       return;
     }
     const { records, skipped } = await createBid(settings.token, bid);
@@ -186,7 +234,7 @@ $('form').addEventListener('submit', async (e) => {
     showStatus(escapeHtml(err.message), 'error');
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Send to Airtable';
+    btn.textContent = existing ? 'Fill empty fields in Airtable' : 'Send to Airtable';
   }
 });
 

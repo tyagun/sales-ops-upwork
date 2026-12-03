@@ -57,6 +57,54 @@
     </label>
 
     <div class="row">
+      <label class="narrow">Budget type
+        <select id="budgetType">
+          <option value="">—</option>
+          <option>Hourly</option>
+          <option>Fixed price</option>
+        </select>
+      </label>
+      <label id="hourlyMinWrap">Hourly min <small>($/hr)</small>
+        <input id="hourlyMin" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+      <label id="hourlyMaxWrap">Hourly max <small>($/hr)</small>
+        <input id="hourlyMax" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+      <label id="fixedPriceWrap" hidden>Fixed price <small>($)</small>
+        <input id="fixedPrice" type="number" min="0" step="0.01" placeholder="n/a">
+      </label>
+    </div>
+    <div class="row">
+      <label id="ourRateWrap">Our rate <small>($/hr)</small>
+        <input id="ourRate" type="number" min="0" step="0.01" placeholder="from proposal">
+      </label>
+      <label id="ourBidWrap" hidden>Our bid <small>($ total)</small>
+        <input id="ourBid" type="number" min="0" step="0.01" placeholder="from proposal">
+      </label>
+      <label>Boost connects
+        <input id="boostConnects" type="number" min="0" step="1" placeholder="not boosted">
+      </label>
+    </div>
+    <small id="ourTermsHint" class="hint"></small>
+
+    <div class="row">
+      <label>Experience level
+        <select id="experience">
+          <option value="">—</option>
+          <option>Entry level</option>
+          <option>Intermediate</option>
+          <option>Expert</option>
+        </select>
+      </label>
+      <label>Country
+        <input id="country" placeholder="n/a">
+      </label>
+      <label>Total spent <small>($)</small>
+        <input id="totalSpent" type="number" min="0" step="1" placeholder="n/a">
+      </label>
+    </div>
+
+    <div class="row">
       <label>Jobs posted
         <input id="jobsPosted" type="number" min="0" step="1" placeholder="n/a">
       </label>
@@ -86,6 +134,7 @@
     <button type="submit" id="submit">Send to Airtable</button>
   </form>
 
+  <script src="countries.js"></script>
   <script src="airtable.js"></script>
   <script src="popup.js"></script>
 </body>

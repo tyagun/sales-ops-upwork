@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Upwork Invite Logger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "One-click logging of accepted Upwork job invitations into Airtable.",
   "action": {
     "default_popup": "popup.html",
